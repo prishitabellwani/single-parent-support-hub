@@ -1,0 +1,15 @@
+CREATE DATABASE IF NOT EXISTS ekta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE ekta;
+CREATE TABLE IF NOT EXISTS users(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120) NOT NULL,email VARCHAR(190) NOT NULL UNIQUE,password_hash VARCHAR(255) NOT NULL,role ENUM('parent','volunteer','admin') NOT NULL DEFAULT 'parent',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS posts(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,user_id BIGINT UNSIGNED NOT NULL,content TEXT NOT NULL,status ENUM('published','hidden','removed') NOT NULL DEFAULT 'published',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS jobs(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(180) NOT NULL,company VARCHAR(180) NOT NULL,location VARCHAR(180),employment_type VARCHAR(80),description TEXT,status ENUM('draft','published','closed') DEFAULT 'draft',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS job_applications(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,job_id BIGINT UNSIGNED NOT NULL,user_id BIGINT UNSIGNED NOT NULL,status ENUM('submitted','reviewing','closed') DEFAULT 'submitted',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,UNIQUE KEY unique_application(job_id,user_id),FOREIGN KEY(job_id) REFERENCES jobs(id),FOREIGN KEY(user_id) REFERENCES users(id));
+CREATE TABLE IF NOT EXISTS childcare_providers(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,name VARCHAR(180) NOT NULL,area VARCHAR(180),care_type VARCHAR(80),description TEXT,verification_status ENUM('unverified','pending','verified') DEFAULT 'unverified',status ENUM('draft','published','hidden') DEFAULT 'draft',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE IF NOT EXISTS resources(id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,title VARCHAR(180) NOT NULL,category VARCHAR(80) NOT NULL,description TEXT,source VARCHAR(180),url TEXT NOT NULL,verification_status ENUM('unverified','pending','verified') DEFAULT 'unverified',status ENUM('draft','published','hidden') DEFAULT 'draft',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO jobs(title,company,location,employment_type,description,status) VALUES
+('Remote Customer Support Associate','Sample listing — not a real employer','Remote','Full-time','Illustrative development record. Replace with a verified vacancy.','published'),
+('Junior Content Assistant','Sample listing — not a real employer','Hybrid','Part-time','Illustrative development record. Replace with a verified vacancy.','published'),
+('Frontend Development Intern','Sample listing — not a real employer','Remote','Internship','Illustrative development record. Replace with a verified vacancy.','published');
+INSERT INTO childcare_providers(name,area,care_type,description,verification_status,status) VALUES
+('Sample childcare centre A','Replace with locality','Daycare','Illustrative placeholder; not a real provider.','unverified','published'),
+('Sample preschool B','Replace with locality','Preschool','Illustrative placeholder; not a real provider.','unverified','published');
